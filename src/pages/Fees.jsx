@@ -96,6 +96,44 @@ export default function Fees() {
   };
 
   const [form, setForm] = useState(empty);
+  const [errors, setErrors] = useState({});
+
+const validateForm = () => {
+  const newErrors = {};
+  const nameRegex = /^[A-Za-z ]{3,}$/;
+  const sidRegex = /^STD-\d{5}$/;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  if (tab === "structure") {
+    if (!form.name.trim()) newErrors.name = "Fee name is required";
+    if (!form.grade.trim()) newErrors.grade = "Grade is required";
+    if (!form.amount || Number(form.amount) <= 0) newErrors.amount = "Enter valid amount";
+  } else {
+    if (!form.student.trim()) newErrors.student = "Student name is required";
+    else if (!nameRegex.test(form.student.trim())) newErrors.student = "Enter valid name";
+
+    if (!form.sid.trim()) newErrors.sid = "Student ID is required";
+    else if (!sidRegex.test(form.sid.trim())) newErrors.sid = "Format: STD-10231";
+
+    if (!form.grade.trim()) newErrors.grade = "Grade is required";
+
+    if (!form.amount || Number(form.amount) <= 0) newErrors.amount = "Enter valid amount";
+
+    if (form.status === "Paid") {
+      if (!form.method || form.method === "-") newErrors.method = "Select payment method";
+      if (!form.paidDate.trim()) newErrors.paidDate = "Paid date is required";
+      else {
+        const paid = new Date(form.paidDate);
+        if (isNaN(paid.getTime())) newErrors.paidDate = "Use valid date";
+        else if (paid > today) newErrors.paidDate = "Future date not allowed";
+      }
+    }
+  }
+
+  setErrors(newErrors);
+  return Object.keys(newErrors).length === 0;
+};
 
   const saveCategories = (data) => {
     setCategories(data);
@@ -156,9 +194,9 @@ export default function Fees() {
 
   const submitForm = (e) => {
     e.preventDefault();
-
+    if (!validateForm()) return;
     if (tab === "structure") {
-      if (!form.name || !form.amount) return alert("Please fill all fields");
+      if (!form.student || !form.sid || !form.grade || !form.amount) return alert("Please fill all fields");
 
       const item = {
         id: editId || Date.now(),
@@ -414,7 +452,16 @@ export default function Fees() {
                 <label>Amount<input type="number" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} /></label>
                 <label>Status<select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}><option>Paid</option><option>Pending</option><option>Overdue</option></select></label>
                 <label>Method<select value={form.method} onChange={(e) => setForm({ ...form, method: e.target.value })}><option>Online</option><option>Cash</option><option>Bank transfer</option><option>-</option></select></label>
-                <label>Paid Date<input value={form.paidDate} onChange={(e) => setForm({ ...form, paidDate: e.target.value })} placeholder="07 Oct 2024" /></label>
+                <label>
+  Paid Date
+  <input
+    type="date"
+    value={form.paidDate}
+    onChange={(e) => setForm({ ...form, paidDate: e.target.value })}
+    disabled={form.status !== "Paid"}
+  />
+  {errors.paidDate && <small className="errorText">{errors.paidDate}</small>}
+</label>
               </div>
             )}
 

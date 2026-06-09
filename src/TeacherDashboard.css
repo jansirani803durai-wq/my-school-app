@@ -1586,3 +1586,16 @@
     padding:6px 8px !important;
   }
 }
+
+.errorText {
+  color: #dc2626;
+  font-size: 12px;
+  margin-top: 6px;
+  display: block;
+  font-weight: 600;
+}
+
+.feeModal input:invalid,
+.feeModal select:invalid {
+  border-color: #dc2626;
+}
